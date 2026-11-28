@@ -30,3 +30,22 @@ module-str = zmk_battery_report
 source "subsys/logging/Kconfig.template.log_config"
 
 endif # ZMK_BATTERY_REPORT
+
+config ZMK_BOOT_TIMELINE
+    bool "Publish when each step of start-up happened"
+    depends on ZMK_BLE
+    select ZMK_CUSTOM_SETTINGS
+    help
+      Records, once per boot, the uptime at which settings finished loading,
+      the host connected, the link was encrypted, the host enabled the
+      keyboard report, the first key was pressed, and (on a split) the
+      halves connected, plus why the chip started (a wake from deep sleep is
+      a reboot). Published as one temporary custom setting for Keeb-On!
+      Studio, so a slow wake-up can be measured instead of guessed at.
+      Costs one temporary slot (CONFIG_ZMK_CUSTOM_SETTINGS_TEMP_SLOTS).
+
+config ZMK_BOOT_TIMELINE_STUDIO_RPC
+    bool "Expose the boot timeline to Studio"
+    default y
+    depends on ZMK_BOOT_TIMELINE && ZMK_STUDIO
+    select ZMK_CUSTOM_SETTINGS_STUDIO_RPC
